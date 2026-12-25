@@ -1,27 +1,27 @@
 {
-  "name": "degaussing-astro",
-  "type": "module",
-  "version": "0.0.1",
-  "packageManager": "pnpm@11.9.0",
-  "private": true,
-  "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro"
-  },
-  "dependencies": {
-    "@astrojs/sitemap": "3.7.3",
-    "@astrojs/vercel": "11.0.0",
-    "@contentful/rich-text-html-renderer": "17.2.2",
-    "astro": "7.0.3",
-    "contentful": "11.12.6",
-    "sharp": "0.35.2",
-    "supports-color": "10.2.2"
-  },
-  "devDependencies": {
-    "@types/node": "26.0.1",
-    "prettier": "3.8.5",
-    "prettier-plugin-astro": "0.14.1"
-  }
+	"name": "degaussing-astro",
+	"type": "module",
+	"version": "0.0.1",
+	"packageManager": "pnpm@11.9.0",
+	"private": true,
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"preview": "astro preview",
+		"astro": "astro"
+	},
+	"dependencies": {
+		"@astrojs/sitemap": "3.7.3",
+		"@astrojs/vercel": "11.0.0",
+		"@contentful/rich-text-html-renderer": "17.2.2",
+		"astro": "7.0.3",
+		"contentful": "11.12.6",
+		"sharp": "0.35.6",
+		"supports-color": "10.2.2"
+	},
+	"devDependencies": {
+		"@types/node": "26.0.1",
+		"prettier": "3.8.5",
+		"prettier-plugin-astro": "0.14.1"
+	}
 }
