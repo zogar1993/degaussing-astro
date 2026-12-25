@@ -37,7 +37,7 @@ async function fetchPreviewChapters(language?: string): Promise<any> {
 	).reverse()
 }
 
-async function fetchDeliveryChapters(): Promise<any> {
+async function fetchDeliveryChaptersList() {
 	//These are the max values for both limit and include at the time
 	const response = await clientDelivery.getEntries({
 		content_type: "list",
@@ -45,13 +45,27 @@ async function fetchDeliveryChapters(): Promise<any> {
 		include: 10,
 		locale: "en-US"
 	})
-	const chapters = response.items.find(entry => entry.fields.name === "chapters")
-	return (chapters.fields.items as any[]).map(item => item.fields.name)
+	return response.items.find(entry => entry.fields.name === "chapters")
+}
+
+function pageNamesFromChaptersList(chapters: any): Set<string> {
+	const names = new Set<string>()
+	for (const item of (chapters?.fields?.items as any[] | undefined) ?? []) {
+		if (item.fields.cover?.fields?.name) names.add(item.fields.cover.fields.name)
+		for (const page of item.fields.pages ?? []) {
+			if (page.fields?.name) names.add(page.fields.name)
+		}
+	}
+	return names
 }
 
 const entries_EN = await fetchPreviewChapters("en")
 const entries_ES = await fetchPreviewChapters("es")
-const published_chapter_numbers = (await fetchDeliveryChapters()).map(chapter => chapter.split(" ")[1])
+const delivery_chapters_list = await fetchDeliveryChaptersList()
+const published_chapter_numbers = ((delivery_chapters_list?.fields?.items as any[]) ?? []).map(
+	item => item.fields.name.split(" ")[1]
+)
+const published_page_names = pageNamesFromChaptersList(delivery_chapters_list)
 
 function getEntryStatus(sys) {
 	const { publishedVersion, revision, updatedAt, publishedAt } = sys
@@ -100,6 +114,7 @@ for (let i = 0; i < entries_EN.length; i++) {
 
 	const status = getEntryStatus(sys)
 	const is_chapter_list_published = fields_EN.name ? published_chapter_numbers.includes(fields_EN.name.split(" ")[0]) : false
+	const is_in_published_chapters_list = fields_EN.name ? published_page_names.has(fields_EN.name) : false
 	const transcribed_english = typeof fields_EN.description === "string" && fields_EN.description !== ""
 	const transcribed_spanish =
 		typeof fields_ES.description === "string" &&
@@ -112,7 +127,14 @@ for (let i = 0; i < entries_EN.length; i++) {
 
 	const page: Page = {
 		name: fields_EN.name,
-		status: status !== "published" ? status : is_chapter_list_published ? status : "unpublished-chapter",
+		status:
+			status !== "published"
+				? status
+				: !is_chapter_list_published
+					? "unpublished-chapter"
+					: !is_in_published_chapters_list
+						? "unpublished-list"
+						: status,
 		has_comment_lucia: get_author_comment("lucia"),
 		has_comment_facundo: get_author_comment("facundo"),
 		transcription: { en: transcribed_english, es: transcribed_spanish },
@@ -168,12 +190,16 @@ if (futureDays.length > 0)
 						page.has_comment_lucia.es !== page.has_comment_lucia.en ||
 						page.has_comment_facundo.es !== page.has_comment_facundo.en
 					) ? "date-has-errors " :
-						(day.pages.some(page =>
-							page.status === "changed"
-						)) ? "date-is-unpublished " : ""
+						(day.pages.some(page => page.status === "changed")) ? "date-is-unpublished " : ""
 				)
 			}>
-			<h2>{day.date_string || "undated"}</h2>
+			<h2
+				class={
+					day.pages.some(page => page.status === "unpublished-list") ? "date-title-unpublished-list" : ""
+				}
+			>
+				{day.date_string || "undated"}
+			</h2>
 			{day.pages.reverse().map(page =>
 				<div>
 					<h3>
@@ -268,6 +294,10 @@ if (futureDays.length > 0)
         background: darkorange;
     }
 
+    .status[data-status=unpublished-list] {
+        background: deepskyblue;
+    }
+
     .content-container {
         display: grid;
         grid-template-columns: 1fr 20px 20px;
@@ -298,6 +328,10 @@ if (futureDays.length > 0)
     }
 
     .date-is-unpublished {
+        background-color: lightblue;
+    }
+
+    h2.date-title-unpublished-list {
         background-color: lightblue;
     }
 
