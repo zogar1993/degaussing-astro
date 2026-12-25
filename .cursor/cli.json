@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Shell(git:commit*)",
+      "Shell(git:push*)",
+      "Shell(git:switch*)",
+      "Shell(git:checkout*)",
+      "Shell(git:branch*)"
+    ]
+  }
+}
