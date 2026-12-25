@@ -20,7 +20,7 @@ export async function getNextUpdate({ language }: { language: string }) {
 		}
 	}
 
-	return null
+	throw Error(`No next update found`)
 }
 
 export const NEXT_UPDATE_IMAGE_MAX_WIDTH = 188
